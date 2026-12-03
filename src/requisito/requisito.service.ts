@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Usuario } from '../auth/usuario.interface';
 import { exigirDonoOuAdmin } from '../common/permissoes';
+import { criarComProximoId } from '../common/criar-com-id';
 import { PrismaService } from '../prisma/prisma.service';
 import { AtualizarRequisitoDto } from './dto/atualizar-requisito.dto';
 import { CriarRequisitoDto } from './dto/criar-requisito.dto';
@@ -17,7 +18,7 @@ export class RequisitoService {
 
   async criar(dto: CriarRequisitoDto, usuario: Usuario) {
     await this.vagaDoUsuario(dto.vagaId, usuario);
-    return this.prisma.requisito.create({ data: dto });
+    return criarComProximoId(this.prisma.requisito, { ...dto });
   }
 
   listar(vagaId?: number) {

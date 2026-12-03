@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { criarComProximoId } from '../common/criar-com-id';
 import { PrismaService } from '../prisma/prisma.service';
 import { AtualizarStatusDto } from './dto/atualizar-status.dto';
 import { CriarStatusDto } from './dto/criar-status.dto';
@@ -8,7 +9,7 @@ export class StatusService {
   constructor(private readonly prisma: PrismaService) {}
 
   criar(dto: CriarStatusDto) {
-    return this.prisma.status.create({ data: dto });
+    return criarComProximoId(this.prisma.status, { ...dto });
   }
 
   listar() {

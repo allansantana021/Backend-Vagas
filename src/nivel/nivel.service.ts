@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { criarComProximoId } from '../common/criar-com-id';
 import { PrismaService } from '../prisma/prisma.service';
 import { AtualizarNivelDto } from './dto/atualizar-nivel.dto';
 import { CriarNivelDto } from './dto/criar-nivel.dto';
@@ -8,7 +9,7 @@ export class NivelService {
   constructor(private readonly prisma: PrismaService) {}
 
   criar(dto: CriarNivelDto) {
-    return this.prisma.nivel.create({ data: dto });
+    return criarComProximoId(this.prisma.nivel, { ...dto });
   }
 
   listar() {

@@ -40,6 +40,7 @@ describe('VagaService (regras de negócio, Prisma simulado)', () => {
         ),
       },
       vaga: {
+        aggregate: jest.fn().mockResolvedValue({ _max: { id: null } }),
         create: jest.fn((args) => Promise.resolve({ id: 1, ...args.data })),
         findMany: jest.fn().mockResolvedValue([]),
         findUnique: jest.fn(),
@@ -48,7 +49,6 @@ describe('VagaService (regras de negócio, Prisma simulado)', () => {
         ),
         delete: jest.fn(),
       },
-      candidatura: { deleteMany: jest.fn() },
       requisito: { deleteMany: jest.fn() },
       habilidade: { deleteMany: jest.fn() },
       $transaction: jest.fn().mockResolvedValue([]),
@@ -169,9 +169,6 @@ describe('VagaService (regras de negócio, Prisma simulado)', () => {
       prisma.vaga.findUnique.mockResolvedValue(vagaComStatus('Ativa'));
       await servico.remover(1, empresa10);
       expect(prisma.$transaction).toHaveBeenCalled();
-      expect(prisma.candidatura.deleteMany).toHaveBeenCalledWith({
-        where: { vagaId: 1 },
-      });
     });
 
     it('remover vaga inexistente dá 404', async () => {

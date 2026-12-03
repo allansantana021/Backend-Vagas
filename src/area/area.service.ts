@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { criarComProximoId } from '../common/criar-com-id';
 import { PrismaService } from '../prisma/prisma.service';
 import { AtualizarAreaDto } from './dto/atualizar-area.dto';
 import { CriarAreaDto } from './dto/criar-area.dto';
@@ -8,7 +9,7 @@ export class AreaService {
   constructor(private readonly prisma: PrismaService) {}
 
   criar(dto: CriarAreaDto) {
-    return this.prisma.area.create({ data: dto });
+    return criarComProximoId(this.prisma.area, { ...dto });
   }
 
   listar() {

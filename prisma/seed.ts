@@ -1,44 +1,41 @@
 // Popula as tabelas de apoio (status, area, nivel) para que seja possível criar vagas.
 // Rodar com: npm run seed
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { PrismaClient } from '../src/generated/prisma/client';
 
-const prisma = new PrismaClient();
+// Prisma 7: o client gerado em src/generated precisa do adapter do MySQL/MariaDB
+const prisma = new PrismaClient({
+  adapter: new PrismaMariaDb(process.env.DATABASE_URL!),
+});
+
+// Cria só o que ainda não existe (procura pelo nome); nunca sobrescreve dados da escola.
+// Os IDs não são AUTO_INCREMENT no banco, então o próximo ID é calculado aqui.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function garantir(delegate: any, nome: string, extra: object) {
+  const existente = await delegate.findFirst({ where: { nome } });
+  if (existente) return existente;
+  const { _max } = await delegate.aggregate({ _max: { id: true } });
+  return delegate.create({ data: { id: (_max.id ?? 0) + 1, nome, ...extra } });
+}
 
 async function main() {
   const status = [
-    { id: 1, nome: 'Pendente', descricao: 'Aguardando moderação' },
-    {
-      id: 2,
-      nome: 'Ativa',
-      descricao: 'Vaga publicada e aberta a candidaturas',
-    },
-    { id: 3, nome: 'Pausada', descricao: 'Vaga temporariamente suspensa' },
-    { id: 4, nome: 'Encerrada', descricao: 'Vaga finalizada' },
-    { id: 5, nome: 'Rejeitada', descricao: 'Reprovada na moderação' },
+    { nome: 'Pendente', descricao: 'Aguardando moderação' },
+    { nome: 'Ativa', descricao: 'Vaga publicada e aberta a candidaturas' },
+    { nome: 'Pausada', descricao: 'Vaga temporariamente suspensa' },
+    { nome: 'Encerrada', descricao: 'Vaga finalizada' },
+    { nome: 'Rejeitada', descricao: 'Reprovada na moderação' },
   ];
   const areas = ['Tecnologia', 'Design', 'Dados', 'Marketing'];
   const niveis = ['Estágio', 'Júnior', 'Pleno', 'Sênior'];
 
-  for (const s of status) {
-    await prisma.status.upsert({ where: { id: s.id }, update: s, create: s });
+  for (const { nome, descricao } of status) {
+    await garantir(prisma.status, nome, { descricao });
   }
-  for (const [i, nome] of areas.entries()) {
-    const id = i + 1;
-    await prisma.area.upsert({
-      where: { id },
-      update: { nome },
-      create: { id, nome, status: 1 },
-    });
-  }
-  for (const [i, nome] of niveis.entries()) {
-    const id = i + 1;
-    await prisma.nivel.upsert({
-      where: { id },
-      update: { nome },
-      create: { id, nome, status: 1 },
-    });
-  }
-  console.log('Seed concluído: status, áreas e níveis criados.');
+  for (const nome of areas) await garantir(prisma.area, nome, { status: 1 });
+  for (const nome of niveis) await garantir(prisma.nivel, nome, { status: 1 });
+  console.log('Seed concluído: status, áreas e níveis garantidos.');
 }
 
 main()

@@ -92,18 +92,11 @@ describe('Aplicação completa (rotas, papéis e validação)', () => {
       .expect(403);
   });
 
-  it('só aluno se candidata', async () => {
-    await http()
-      .post('/vagas/1/candidaturas')
-      .set(com('empresa', 10))
-      .expect(403);
-  });
-
   it('GET /vagas/abc retorna 400 (id inválido)', async () => {
     await http().get('/vagas/abc').set(com('admin')).expect(400);
   });
 
-  it('documentação Swagger lista as rotas do fluxo de vagas e candidaturas', () => {
+  it('documentação Swagger lista as rotas do fluxo de vagas', () => {
     const doc = SwaggerModule.createDocument(
       app,
       new DocumentBuilder().build(),
@@ -115,8 +108,6 @@ describe('Aplicação completa (rotas, papéis e validação)', () => {
         '/vagas/moderacao',
         '/vagas/{id}/aprovar',
         '/vagas/{id}/pausar',
-        '/vagas/{vagaId}/candidaturas',
-        '/candidaturas/minhas',
         '/requisitos',
         '/habilidades',
       ]),

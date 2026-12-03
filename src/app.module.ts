@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AreaModule } from './area/area.module';
 import { AuthModule } from './auth/auth.module';
-import { CandidaturaModule } from './candidatura/candidatura.module';
 import { EventosModule } from './eventos/eventos.module';
 import { HabilidadeModule } from './habilidade/habilidade.module';
 import { NivelModule } from './nivel/nivel.module';
@@ -22,7 +21,6 @@ import { VagaModule } from './vaga/vaga.module';
     AuthModule,
     UsuarioModule,
     VagaModule,
-    CandidaturaModule,
     AreaModule,
     NivelModule,
     StatusModule,

@@ -1,11 +1,21 @@
 # Microsserviço de Vagas
 
+<<<<<<< HEAD
 Backend do Projeto Integrador V — microsserviço de **vagas** (e candidaturas), feito com **NestJS**, **Prisma**, **MySQL** e **Infisical** (gerenciamento de secrets).
+=======
+Backend do Projeto Integrador V — microsserviço de **vagas**, feito com **NestJS**, **Prisma**, **MySQL** e **Infisical** (gerenciamento de secrets).
+
+**Candidaturas ficam no microsserviço de Candidaturas** (outro repositório); este serviço não tem mais rotas nem tabela de candidatura.
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 
 O microsserviço de usuários foi descartado: **este serviço agora cadastra os administradores (tabela `usuario`) e emite o token JWT no login** (`POST /auth/login`). Os papéis `aluno` e `empresa` continuam aceitos se o token vier de fora, mas todo usuário da tabela `usuario` tem papel `admin`.
 
 ## Tecnologias
+<<<<<<< HEAD
 NestJS 10 · Node.js 20+ · Prisma 6 · MySQL 8 · JWT (`@nestjs/jwt`) · class-validator · Swagger · Infisical
+=======
+NestJS 10 · Node.js 20+ · Prisma 7 · MySQL 8 · JWT (`@nestjs/jwt`) · class-validator · Swagger · Infisical
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 
 ## Regras de negócio
 - O admin logado cria a vaga e ela nasce **Pendente**; o recrutador (`recrutadorId`) é sempre o usuário do token e a empresa (`empresaId`) é fixa (variável `EMPRESA_ID`, padrão `1`) — nenhum dos dois vem do corpo da requisição.
@@ -13,9 +23,14 @@ NestJS 10 · Node.js 20+ · Prisma 6 · MySQL 8 · JWT (`@nestjs/jwt`) · class-
 - Alunos só enxergam vagas **Ativas**. O dono e o admin enxergam as vagas em qualquer status.
 - A empresa dona pode **pausar** (Ativa → Pausada), **reativar** (Pausada → Ativa) e **encerrar** (Ativa/Pausada → Encerrada).
 - Empresa só edita/exclui/gerencia **as próprias vagas**; o admin gerencia todas.
+<<<<<<< HEAD
 - O aluno se candidata **uma única vez** por vaga, e só a vagas Ativas. A empresa dona vê os candidatos e muda o status da candidatura (Em análise, Aprovada, Rejeitada).
 - `salarioMax` não pode ser menor que `salarioMin`.
 - Ao excluir uma vaga, candidaturas, requisitos e habilidades dela são removidos antes (transação).
+=======
+- `salarioMax` não pode ser menor que `salarioMin`.
+- Ao excluir uma vaga, requisitos e habilidades dela são removidos antes (transação).
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 - Área, nível e status só o admin altera.
 
 ## Endpoints
@@ -25,17 +40,24 @@ Documentação interativa: `http://localhost:3000/api` (botão **Authorize** par
 |---|---|---|
 | `POST /vagas` | admin | Cria vaga (nasce Pendente) |
 | `GET /vagas` | todos | Catálogo (filtros: `areaId`, `nivelId`, `cidade`, `modalidade`, `tipoContrato`, `q`; admin também `statusId`, `empresaId`) |
+<<<<<<< HEAD
 | `GET /vagas/minhas` | admin | Vagas em que sou o recrutador, com nº de candidatos (`?statusId=&q=`) |
+=======
+| `GET /vagas/minhas` | admin | Vagas em que sou o recrutador (`?statusId=&q=`) |
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 | `GET /vagas/moderacao` | admin | Fila de moderação (padrão: Pendentes) |
 | `GET /vagas/:id` | todos* | Detalhes com requisitos e habilidades (*não-Ativas só dono/admin) |
 | `PATCH /vagas/:id` · `DELETE /vagas/:id` | dono, admin | Edita / exclui |
 | `PATCH /vagas/:id/aprovar` · `/rejeitar` | admin | Moderação |
 | `PATCH /vagas/:id/pausar` · `/reativar` · `/encerrar` | dono, admin | Gestão da vaga |
+<<<<<<< HEAD
 | `POST /vagas/:vagaId/candidaturas` | aluno | Candidatar-se |
 | `GET /vagas/:vagaId/candidaturas` | dono, admin | Lista candidatos |
 | `GET /candidaturas/minhas` | aluno | Minhas candidaturas |
 | `PATCH /candidaturas/:id/status` | dono, admin | Atualiza status da candidatura |
 | `DELETE /candidaturas/:id` | aluno (própria), admin | Cancela candidatura |
+=======
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 | `/requisitos` · `/habilidades` | leitura: todos; escrita: dono da vaga, admin | CRUD ligado à vaga (`?vagaId=`) |
 | `/areas` · `/niveis` · `/status` | leitura: todos; escrita: admin | Tabelas de apoio |
 
@@ -62,6 +84,7 @@ infisical login
 infisical init          # selecione o projeto deste microsserviço
 ```
 
+<<<<<<< HEAD
 ### 4. Criar tabelas, dados iniciais e iniciar
 ```bash
 npm run prisma:migrate:infisical     # cria o banco/tabelas (nome da migration: inicial)
@@ -71,6 +94,19 @@ npm run start:dev:infisical          # API em http://localhost:3000
 > Commite a pasta `prisma/migrations` gerada: o Docker/CI usa `prisma migrate deploy`.
 
 **Sem Infisical (alternativa local):** copie `.env.example` para `.env`, preencha, e use os mesmos scripts sem o sufixo: `npm run prisma:migrate`, `npm run seed`, `npm run start:dev`.
+=======
+### 4. Gerar o client, dados iniciais e iniciar
+As tabelas **já existem** no banco da escola e o usuário do banco **não tem permissão de CREATE/ALTER**.
+Por isso **nunca** rode `prisma migrate`, `prisma db push` nem `prisma migrate reset`: use só `generate`.
+```bash
+npx prisma generate     # gera src/generated (rode de novo sempre que o schema.prisma mudar)
+npm run seed            # status, áreas e níveis (só cria o que falta; não sobrescreve nada)
+npm run start:dev       # API (porta do PORT; 7533 no Docker)
+```
+Sem Infisical: copie `.env.example` para `.env`, preencha, e use os mesmos scripts sem o sufixo.
+
+> Os IDs das tabelas **não são AUTO_INCREMENT** no banco real; o código calcula o próximo ID (`src/common/criar-com-id.ts`).
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 
 ### 5. Gerar um token de teste
 O token real vem do microsserviço de autenticação. Para testar localmente:
@@ -102,6 +138,7 @@ npm test
 1. Login como **admin** → `POST /vagas` → vaga nasce **Pendente**.
 2. Token de **aluno** → `GET /vagas` → vaga não aparece ainda.
 3. Token de **admin** → `GET /vagas/moderacao` → `PATCH /vagas/1/aprovar`.
+<<<<<<< HEAD
 4. Token de **aluno** → `GET /vagas` (agora aparece) → `POST /vagas/1/candidaturas`.
 5. Token de **empresa** → `GET /vagas/1/candidaturas` → `PATCH /candidaturas/1/status` → `PATCH /vagas/1/pausar`.
 
@@ -111,6 +148,17 @@ Baseado no modelo MySQL Workbench do projeto (`status`, `area`, `nivel`, `vaga`,
 - salários `DECIMAL(10,2)` (o `DECIMAL` padrão do MySQL não guarda centavos);
 - `vaga_titulo` e `area_nome` com `VARCHAR(100)` (antes 45 e `TEXT`);
 - **acrescentados**: `vaga_cidade`, `vaga_modalidade`, `vaga_tipo_contrato`, `vaga_publicada_em` e a tabela `candidatura` (exigidos pelas telas).
+=======
+4. Token de **aluno** → `GET /vagas` (agora aparece) → candidata-se pelo microsserviço de Candidaturas (`POST /candidaturas`).
+5. Token de **empresa** → `PATCH /vagas/1/pausar` (candidatos e situação ficam no microsserviço de Candidaturas).
+
+## Modelo de dados
+Espelha o banco real da escola (`status`, `area`, `nivel`, `vaga`, `requisito`, `skill`, `usuario`; a tabela `skill` é o modelo `Habilidade`). Limitações do banco:
+- ids sem `AUTO_INCREMENT` (o código gera o próximo id);
+- salários `DECIMAL(10,0)`: **sem centavos**;
+- `vaga_titulo` com `VARCHAR(45)` e `area_nome` com `TEXT`;
+- **a tabela `vaga` não tem** `cidade`, `modalidade`, `tipo_contrato` nem `publicada_em`: a API aceita esses campos mas **não os salva**, e a listagem é ordenada pelo id (mais novo primeiro). Para ter esses campos, um administrador do banco precisa rodar `ALTER TABLE`.
+>>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 
 ## Segurança
 - Secrets (senha do banco, segredo do JWT) só no Infisical; `.env` está no `.gitignore`.

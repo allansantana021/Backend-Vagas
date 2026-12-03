@@ -8,6 +8,7 @@ import {
 import { Prisma } from '../generated/prisma/client';
 import { Usuario } from '../auth/usuario.interface';
 import { idDaEmpresa } from '../common/empresa';
+import { criarComProximoId } from '../common/criar-com-id';
 import { exigirDonoOuAdmin, podeGerenciarVaga } from '../common/permissoes';
 import { PublicadorEventos } from '../eventos/publicador-eventos.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -59,17 +60,20 @@ export class VagaService {
   async criar(dto: CriarVagaDto, usuario: Usuario) {
     this.validarSalario(dto.salarioMin, dto.salarioMax);
 
-    const vaga = await this.prisma.vaga.create({
-      data: {
-        ...dto,
+    // cidade/modalidade/tipoContrato: o banco da escola não tem essas colunas, então não são salvos
+    const { cidade, modalidade, tipoContrato, ...dados } = dto;
+    const vaga = await criarComProximoId(
+      this.prisma.vaga,
+      {
+        ...dados,
         // Empresa única (fixa) e recrutador = usuário logado; nunca vêm do corpo da requisição
         empresaId: idDaEmpresa(),
         recrutadorId: usuario.id,
         // Toda vaga nasce "Pendente" e só aparece aos alunos depois de aprovada
         statusId: await this.idDoStatus(STATUS.PENDENTE),
       },
-      include: INCLUIR_BASE,
-    });
+      { include: INCLUIR_BASE },
+    );
     this.eventos?.publicar('vaga.criada', {
       id: vaga.id,
       titulo: vaga.titulo,
@@ -80,11 +84,11 @@ export class VagaService {
 
   // Catálogo: alunos/empresas veem só vagas Ativas; admin vê todas
   async listar(filtros: FiltrarVagaDto, usuario: Usuario) {
-    const { q, cidade, statusId, ...exatos } = filtros;
+    // cidade/modalidade/tipoContrato são aceitos mas ignorados (colunas inexistentes no banco)
+    const { q, statusId, cidade, modalidade, tipoContrato, ...exatos } = filtros;
     const where: Prisma.VagaWhereInput = {
       ...exatos,
       ...(q ? { titulo: { contains: q } } : {}),
-      ...(cidade ? { cidade: { contains: cidade } } : {}),
     };
     if (usuario.papel === 'admin') {
       if (statusId) where.statusId = statusId;
@@ -94,11 +98,11 @@ export class VagaService {
     return this.prisma.vaga.findMany({
       where,
       include: INCLUIR_BASE,
-      orderBy: { publicadaEm: 'desc' },
+      orderBy: { id: 'desc' }, // mais recentes primeiro (o banco não guarda a data de publicação)
     });
   }
 
-  // Tela "Minhas vagas": vagas em que o usuário logado é o recrutador (com número de candidatos)
+  // Tela "Minhas vagas": vagas em que o usuário logado é o recrutador 
   minhas(usuario: Usuario, statusId?: number, q?: string) {
     return this.prisma.vaga.findMany({
       where: {
@@ -106,8 +110,8 @@ export class VagaService {
         ...(statusId ? { statusId } : {}),
         ...(q ? { titulo: { contains: q } } : {}),
       },
-      include: { ...INCLUIR_BASE, _count: { select: { candidaturas: true } } },
-      orderBy: { publicadaEm: 'desc' },
+      include: INCLUIR_BASE,
+      orderBy: { id: 'desc' },
     });
   }
 
@@ -116,7 +120,7 @@ export class VagaService {
     return this.prisma.vaga.findMany({
       where: { statusId: statusId ?? (await this.idDoStatus(STATUS.PENDENTE)) },
       include: INCLUIR_BASE,
-      orderBy: { publicadaEm: 'asc' },
+      orderBy: { id: 'asc' },
     });
   }
 
@@ -141,9 +145,11 @@ export class VagaService {
       dto.salarioMin ?? atual.salarioMin,
       dto.salarioMax ?? atual.salarioMax,
     );
+    // cidade/modalidade/tipoContrato: colunas inexistentes no banco, ignorados
+    const { cidade, modalidade, tipoContrato, ...dados } = dto;
     return this.prisma.vaga.update({
       where: { id },
-      data: dto,
+      data: dados,
       include: INCLUIR_BASE,
     });
   }
@@ -153,7 +159,6 @@ export class VagaService {
     exigirDonoOuAdmin(usuario, vaga);
     // As FKs do modelo são NO ACTION: remove os dependentes antes, numa transação
     await this.prisma.$transaction([
-      this.prisma.candidatura.deleteMany({ where: { vagaId: id } }),
       this.prisma.requisito.deleteMany({ where: { vagaId: id } }),
       this.prisma.habilidade.deleteMany({ where: { vagaId: id } }),
       this.prisma.vaga.delete({ where: { id } }),
