@@ -1,0 +1,2 @@
+# Evita conflitos de final de linha (Windows CRLF x Linux LF)
+* text=auto eol=lf

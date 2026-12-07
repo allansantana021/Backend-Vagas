@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 
 # Dependências instaladas localmente
 node_modules
@@ -32,39 +31,4 @@ Documentação
 # Arquivos desnecessários para a imagem
 README.md
 gerar-token-teste.js
-=======
-
-# Dependências instaladas localmente
-node_modules
-
-# Arquivos compilados
-dist
-*.tsbuildinfo
-
-# Git
-.git
-.gitignore
-
-# Credenciais e variáveis de ambiente
-.env
-.env.*
-!.env.example
-
-# Logs
-*.log
-npm-debug.log*
-
-# Arquivos temporários
-coverage
-.DS_Store
-Thumbs.db
-
-# Documentação e arquivos locais
-docs
-Documentação
-
-# Arquivos desnecessários para a imagem
-README.md
-gerar-token-teste.js
->>>>>>> f83b706 (refactor: refatorando alguns arquivos)
 gerar-token-teste.cjs

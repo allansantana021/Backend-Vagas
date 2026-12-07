@@ -19,15 +19,9 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "prisma:generate": "prisma generate",
     "postinstall": "prisma generate",
-<<<<<<< HEAD
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
-    "prisma:studio": "prisma studio",
-=======
     "prisma:studio": "prisma studio",
     "seed": "ts-node prisma/seed.ts",
     "seed:infisical": "npx infisical run --env=dev -- ts-node prisma/seed.ts",
->>>>>>> f83b706 (refactor: refatorando alguns arquivos)
     "admin:criar": "ts-node scripts/criar-admin.ts",
     "admin:criar:infisical": "npx infisical run --env=dev -- ts-node scripts/criar-admin.ts"
   },
